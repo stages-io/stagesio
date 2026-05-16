@@ -1,26 +1,266 @@
 @import "tailwindcss";
 
+/* Prevent flash of unstyled content by setting default light theme */
+html {
+  color-scheme: light;
+  background-color: #f8fafc;
+  color: #1f2937;
+}
+
+html.dark {
+  color-scheme: dark;
+  background-color: #111827;
+  color: #f9fafb;
+}
+
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #1f2937;
+  --primary: #02A9F7;
+  --primary-dark: #1E40AF;
+  --secondary: #3B82F6;
+  --accent: #F8FAFC;
+  --border: #e5e7eb;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --error: #ef4444;
+  --neutral: #6B7280;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-primary: var(--primary);
+  --color-primary-dark: var(--primary-dark);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-neutral: var(--neutral);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-poppins);
+}
+
+/* Light mode styles (default) */
+.light {
+  --background: #ffffff;
+  --foreground: #1f2937;
+  --accent: #F8FAFC;
+  --border: #e5e7eb;
+}
+
+/* Dark mode styles */
+.dark {
+  --background: #111827;
+  --foreground: #f9fafb;
+  --accent: #374151;
+  --border: #4b5563;
+}
+
+/* Dark mode specific component styles */
+.dark body {
+  background: #111827;
+  color: #f9fafb;
+}
+
+.dark .bg-white {
+  background-color: #1f2937 !important;
+}
+
+.dark .bg-gray-50 {
+  background-color: #374151 !important;
+}
+
+.dark .text-gray-600 {
+  color: #d1d5db !important;
+}
+
+.dark .text-gray-700 {
+  color: #e5e7eb !important;
+}
+
+.dark .text-gray-800 {
+  color: #f3f4f6 !important;
+}
+
+.dark .text-gray-900 {
+  color: #f9fafb !important;
+}
+
+.dark .border-gray-200 {
+  border-color: #4b5563 !important;
+}
+
+.dark .border-gray-300 {
+  border-color: #6b7280 !important;
+}
+
+.dark .hover\:bg-gray-50:hover {
+  background-color: #374151 !important;
+}
+
+.dark .hover\:bg-gray-100:hover {
+  background-color: #4b5563 !important;
+}
+
+.dark .hover\:bg-gray-200:hover {
+  background-color: #6b7280 !important;
+}
+
+/* Dark mode for stages */
+.dark .bg-gray-100 {
+  background-color: #374151 !important;
+}
+
+/* Light mode overrides - ensure light mode works properly */
+.light body {
+  background: #ffffff !important;
+  color: #1f2937 !important;
+}
+
+.light .bg-white {
+  background-color: #ffffff !important;
+}
+
+.light .bg-gray-50 {
+  background-color: #f9fafb !important;
+}
+
+.light .bg-gray-100 {
+  background-color: #f3f4f6 !important;
+}
+
+.light .text-gray-600 {
+  color: #4b5563 !important;
+}
+
+.light .text-gray-700 {
+  color: #374151 !important;
+}
+
+.light .text-gray-800 {
+  color: #1f2937 !important;
+}
+
+.light .text-gray-900 {
+  color: #111827 !important;
+}
+
+.light .border-gray-200 {
+  border-color: #e5e7eb !important;
+}
+
+.light .border-gray-300 {
+  border-color: #d1d5db !important;
+}
+
+.light .hover\:bg-gray-50:hover {
+  background-color: #f9fafb !important;
+}
+
+.light .hover\:bg-gray-100:hover {
+  background-color: #f3f4f6 !important;
+}
+
+.light .hover\:bg-gray-200:hover {
+  background-color: #e5e7eb !important;
+}
+
+/* Specific overrides for the main site background */
+.light .bg-\[#F8FAFC\] {
+  background-color: #F8FAFC !important;
+}
+
+/* Table and header specific overrides */
+.light .bg-gray-800 {
+  background-color: #ffffff !important;
+}
+
+.light .bg-gray-900 {
+  background-color: #F8FAFC !important;
+}
+
+.light .text-white {
+  color: #1f2937 !important;
+}
+
+.light .border-gray-700 {
+  border-color: #e5e7eb !important;
+}
+
+.light .shadow-sm {
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Ensure all dark mode classes are overridden in light mode */
+.light .dark\:bg-gray-800 {
+  background-color: #ffffff !important;
+}
+
+.light .dark\:bg-gray-900 {
+  background-color: #F8FAFC !important;
+}
+
+.light .dark\:text-white {
+  color: #1f2937 !important;
+}
+
+.light .dark\:text-gray-400 {
+  color: #6b7280 !important;
+}
+
+.light .dark\:border-gray-700 {
+  border-color: #e5e7eb !important;
+}
+
+/* More specific light mode overrides - don't override everything */
+.light .dark\:bg-gray-800 {
+  background-color: #ffffff !important;
+}
+
+.light .dark\:bg-gray-900 {
+  background-color: #F8FAFC !important;
+}
+
+.light .dark\:text-white {
+  color: #1f2937 !important;
+}
+
+/* Table specific overrides - only override dark mode classes */
+.light .dark\:bg-gray-800 table,
+.light .dark\:bg-gray-800 thead,
+.light .dark\:bg-gray-800 th {
+  background-color: #ffffff !important;
+}
+
+.light .dark\:text-white th,
+.light .dark\:text-white td {
+  color: #1f2937 !important;
+}
+
+/* Override dark mode border classes */
+.light .dark\:border-gray-700 {
+  border-color: #e5e7eb !important;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #111827;
+    --foreground: #f9fafb;
+    --accent: #374151;
+    --border: #4b5563;
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+.font-display {
+  font-family: var(--font-poppins), system-ui, sans-serif;
 }
