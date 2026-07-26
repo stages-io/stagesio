@@ -79,8 +79,18 @@ export const POST = async (req: NextRequest) => {
     const normalizedCompany = normalizeCompanyName(companyValidation.sanitizedData as string);
     const normalizedRole = normalizeRole(roleValidation.sanitizedData as string);
 
-    // Save submission immediately with loading state
-    const submissionRef = await measurePerformance(
+    // Resolve logo synchronously so the saved doc is always complete.
+    // Reliable across dev (Turbopack) and prod (serverless) — the alternative
+    // fire-and-forget approaches leave rows stuck at LOADING in some runtimes.
+    let logoUrl: string;
+    try {
+      logoUrl = await getLogoUrlOriginal(normalizedCompany);
+    } catch (err) {
+      console.error("Logo resolver error:", err);
+      logoUrl = "/logos/default-briefcase.svg";
+    }
+
+    await measurePerformance(
       'save-submission',
       () => adminDb.collection("submissions").add({
         company: normalizedCompany,
@@ -88,23 +98,10 @@ export const POST = async (req: NextRequest) => {
         year: yearValidation.sanitizedData,
         level: levelValidation.sanitizedData,
         stages: stagesValidation.sanitizedData,
-        logoUrl: "LOADING", // Special loading state
+        logoUrl,
         createdAt: new Date(),
       })
     );
-
-    // Resolve logo asynchronously (non-blocking)
-    getLogoUrlOriginal(normalizedCompany)
-      .then(logoUrl => {
-        console.log("🟢 Logo resolved:", normalizedCompany, "->", logoUrl);
-        // Update the submission with the resolved logo
-        return submissionRef.update({ logoUrl });
-      })
-      .catch(err => {
-        console.error("🟠 Logo resolver error:", err);
-        // Update with default logo if resolution fails
-        return submissionRef.update({ logoUrl: "/logos/default-briefcase.svg" });
-      });
 
     return NextResponse.json({ success: true });
   } catch (err: unknown) {
