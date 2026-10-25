@@ -361,14 +361,24 @@ export default function SubmissionsClient({
         <header className="bg-white dark:bg-gray-700 dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 dark:border-gray-700 mb-4 rounded-xl">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-4">
             <div className="flex items-center justify-between">
-              {/* Logo and Title */}
-              <div className="flex items-center gap-2 sm:gap-3 lg:gap-4">
+              {/* Logo */}
+              <div className="flex flex-col items-center gap-1">
+                <h1 className="font-display font-semibold text-2xl sm:text-3xl lg:text-4xl leading-none flex items-baseline gap-1.5">
+                  <span className="text-[#1f2937] dark:text-[#ffffff] tracking-tight">interview</span>
+                  <span className="text-[#02A9F7]">stages</span>
+                </h1>
                 <img
-                  src="/stages logo.png"
-                  alt="Stages.io Logo"
-                  className="w-10 h-10 sm:w-12 sm:h-12 lg:w-16 lg:h-16 object-contain"
+                  src="/logo3-light.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="h-3 sm:h-4 lg:h-5 w-auto object-contain dark:hidden"
                 />
-                <h1 className="text-xl sm:text-2xl lg:text-3xl font-display font-semibold text-gray-600 dark:text-gray-300">stages.io</h1>
+                <img
+                  src="/logo3-dark.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="h-3 sm:h-4 lg:h-5 w-auto object-contain hidden dark:block"
+                />
               </div>
 
               {/* Action Buttons */}

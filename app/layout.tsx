@@ -17,21 +17,21 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://stages.io"),
-  title: "stages.io — Know every step of the job application process",
+  metadataBase: new URL("https://interviewstages.com"),
+  title: "Interview Stages — Know every step of the job application process",
   description:
     "See real interview processes shared by candidates. Track stages from application to offer across hundreds of companies and roles.",
   openGraph: {
-    title: "stages.io — Know every step of the job application process",
+    title: "Interview Stages — Know every step of the job application process",
     description:
       "See real interview processes shared by candidates. Track stages from application to offer across hundreds of companies and roles.",
-    url: "https://stages.io",
-    siteName: "stages.io",
+    url: "https://interviewstages.com",
+    siteName: "Interview Stages",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "stages.io — Know every step of the job application process",
+    title: "Interview Stages — Know every step of the job application process",
     description:
       "See real interview processes shared by candidates. Track stages from application to offer across hundreds of companies and roles.",
   },

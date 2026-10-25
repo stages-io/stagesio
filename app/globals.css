@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Tailwind v4: make dark: variant class-based so the ThemeProvider toggle actually drives it */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Prevent flash of unstyled content by setting default light theme */
 html {
   color-scheme: light;
