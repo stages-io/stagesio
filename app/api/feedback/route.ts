@@ -70,7 +70,7 @@ This feedback was submitted through the Stages.io feedback form.
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: 'onboarding@resend.dev',
+        from: 'feedback@interviewstages.com',
         to: 'contact.stages.io@gmail.com',
         subject: subject,
         html: `
