@@ -67,13 +67,13 @@ export default function FeedbackPage() {
         {/* Header */}
         <header className="bg-white dark:bg-gray-700 shadow-sm border-b border-gray-200 mb-6 rounded-xl">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-            <div className="flex items-center gap-3">
-              <img 
-                src="/stages logo.png" 
-                alt="Stages.io Logo" 
-                className="w-10 h-10 sm:w-12 sm:h-12 lg:w-16 lg:h-16 object-contain"
-              />
-              <h1 className="text-xl sm:text-2xl font-display font-semibold text-gray-600">Stages.io</h1>
+            <div className="flex flex-col items-center gap-1">
+              <h1 className="font-display font-semibold text-2xl sm:text-3xl lg:text-4xl leading-none flex items-baseline gap-1.5">
+                <span className="text-[#1f2937] dark:text-[#ffffff] tracking-tight">interview</span>
+                <span className="text-[#02A9F7]">stages</span>
+              </h1>
+              <img src="/logo3-light.png" alt="" aria-hidden="true" className="h-3 sm:h-4 lg:h-5 w-auto object-contain dark:hidden" />
+              <img src="/logo3-dark.png" alt="" aria-hidden="true" className="h-3 sm:h-4 lg:h-5 w-auto object-contain hidden dark:block" />
             </div>
           </div>
         </header>
@@ -92,7 +92,7 @@ export default function FeedbackPage() {
         <div className="bg-white dark:bg-gray-700 rounded-xl shadow-lg p-6 sm:p-8">
           <div className="mb-6">
             <h1 className="text-2xl sm:text-3xl font-semibold text-gray-900 dark:text-gray-100 mb-2">Share Your Feedback</h1>
-            <p className="text-gray-700 dark:text-gray-300">Help us improve Stages.io by sharing your thoughts, reporting bugs, or suggesting new features.</p>
+            <p className="text-gray-700 dark:text-gray-300">Help us improve Interview Stages by sharing your thoughts, reporting bugs, or suggesting new features.</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
