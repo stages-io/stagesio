@@ -2,6 +2,8 @@ import { adminDb } from "@/lib/firebase-admin";
 import { FieldPath, Timestamp, type DocumentData, type QueryDocumentSnapshot } from "firebase-admin/firestore";
 import SubmissionsClient from "./components/SubmissionsClient";
 
+export const dynamic = "force-dynamic";
+
 const INITIAL_PAGE_SIZE = 20;
 
 type ListSubmission = {
