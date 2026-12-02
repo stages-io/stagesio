@@ -565,7 +565,7 @@ function StageDetails({
     return (
       <div className={wrapCls}>
         <div className="flex flex-col gap-1">
-          <label className={labelCls}>Duration (optional)</label>
+          <label className={labelCls}>Duration</label>
           <input
             type="text"
             placeholder="Ex. 90 min"
@@ -575,7 +575,7 @@ function StageDetails({
           />
         </div>
         <div className="flex flex-col gap-1">
-          <label className={labelCls}>Assessment provider (optional)</label>
+          <label className={labelCls}>Assessment provider</label>
           <input
             type="text"
             placeholder="Ex. HackerRank"
@@ -592,7 +592,7 @@ function StageDetails({
     return (
       <div className={wrapCls}>
         <div className="flex flex-col gap-1">
-          <label className={labelCls}>Duration (optional)</label>
+          <label className={labelCls}>Duration</label>
           <input
             type="text"
             placeholder="Ex. 30 min"
@@ -609,7 +609,7 @@ function StageDetails({
     return (
       <div className={wrapCls}>
         <div className="flex flex-col gap-1">
-          <label className={labelCls}>Duration (optional)</label>
+          <label className={labelCls}>Duration</label>
           <input
             type="text"
             placeholder="Ex. 45 min"
@@ -672,7 +672,7 @@ function StageDetails({
               )}
             </div>
             <div className="flex flex-col gap-1">
-              <label className={labelCls}>Duration (optional)</label>
+              <label className={labelCls}>Duration</label>
               <input
                 type="text"
                 placeholder="Ex. 45 min"
