@@ -18,13 +18,24 @@ type ListSubmission = {
 
 function serializeDoc(doc: QueryDocumentSnapshot<DocumentData>): ListSubmission {
   const d = doc.data();
+  const rawStages = Array.isArray(d.stages) ? d.stages : [];
+  const stages = rawStages
+    .map((s) => {
+      if (typeof s === "string") return s;
+      if (s && typeof s === "object" && typeof (s as { type?: unknown }).type === "string") {
+        return (s as { type: string }).type;
+      }
+      return null;
+    })
+    .filter((s): s is string => typeof s === "string");
+
   return {
     id: doc.id,
     company: typeof d.company === "string" ? d.company : "",
     role: typeof d.role === "string" ? d.role : "",
     year: typeof d.year === "string" ? d.year : "",
     level: typeof d.level === "string" ? d.level : undefined,
-    stages: Array.isArray(d.stages) ? d.stages.filter((s) => typeof s === "string") : [],
+    stages,
     logoUrl: typeof d.logoUrl === "string" ? d.logoUrl : undefined,
   };
 }

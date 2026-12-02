@@ -5,13 +5,28 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+type SubInterview = {
+  duration?: string;
+  leetcodeStyle?: boolean;
+  leetcodeDifficulty?: "Easy" | "Medium" | "Hard";
+};
+
+type StageEntry = {
+  type: string;
+  duration?: string;
+  provider?: string;
+  leetcodeStyle?: boolean;
+  leetcodeDifficulty?: "Easy" | "Medium" | "Hard";
+  subInterviews?: SubInterview[];
+};
+
 export default function SubmitPage() {
   const router = useRouter();
   const [company, setCompany] = useState("");
   const [role, setRole] = useState("");
   const [year, setYear] = useState("");
   const [level, setLevel] = useState("");
-  const [stages, setStages] = useState(["Applied"]);
+  const [stages, setStages] = useState<StageEntry[]>([{ type: "Applied" }]);
   const [suggestions, setSuggestions] = useState<{name: string}[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [selectedSuggestionIndex, setSelectedSuggestionIndex] = useState(-1);
@@ -166,16 +181,46 @@ export default function SubmitPage() {
     }
   };
 
-  const handleStageChange = (value: string, index: number) => {
-    const updatedStages = [...stages];
-    updatedStages[index] = value;
-    setStages(updatedStages);
+  const updateStage = (index: number, patch: Partial<StageEntry>) => {
+    setStages(prev => prev.map((s, i) => (i === index ? { ...s, ...patch } : s)));
   };
 
-  const addStage = () => setStages([...stages, ""]);
+  const handleStageTypeChange = (value: string, index: number) => {
+    setStages(prev =>
+      prev.map((s, i) => {
+        if (i !== index) return s;
+        const next: StageEntry = { type: value };
+        if (value === "Technical Interviews: Back-to-back") next.subInterviews = [{}];
+        return next;
+      })
+    );
+  };
+
+  const addStage = () => setStages([...stages, { type: "" }]);
   const removeStage = (index: number) => {
-    const updatedStages = stages.filter((_, i) => i !== index);
-    setStages(updatedStages);
+    setStages(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const addSubInterview = (stageIndex: number) => {
+    setStages(prev =>
+      prev.map((s, i) => (i === stageIndex ? { ...s, subInterviews: [...(s.subInterviews ?? []), {}] } : s))
+    );
+  };
+  const removeSubInterview = (stageIndex: number, subIndex: number) => {
+    setStages(prev =>
+      prev.map((s, i) =>
+        i === stageIndex ? { ...s, subInterviews: (s.subInterviews ?? []).filter((_, j) => j !== subIndex) } : s
+      )
+    );
+  };
+  const updateSubInterview = (stageIndex: number, subIndex: number, patch: Partial<SubInterview>) => {
+    setStages(prev =>
+      prev.map((s, i) =>
+        i === stageIndex
+          ? { ...s, subInterviews: (s.subInterviews ?? []).map((sub, j) => (j === subIndex ? { ...sub, ...patch } : sub)) }
+          : s
+      )
+    );
   };
 
   const isOtherLevel = level.startsWith("other:");
@@ -185,7 +230,7 @@ export default function SubmitPage() {
 
     if (isSubmitting) return;
 
-    const stagesAfterApplied = stages.filter(stage => stage && stage !== "Applied");
+    const stagesAfterApplied = stages.filter(stage => stage.type && stage.type !== "Applied");
     if (stagesAfterApplied.length < 2) {
       alert("❌ Please add at least two stages after 'Applied' to make your submission meaningful.");
       return;
@@ -400,7 +445,7 @@ export default function SubmitPage() {
             {/* Dynamic Stages with Arrows */}
             {stages.slice(1).map((stage, index) => {
               const actualIndex = index + 1;
-              const isOther = stage.startsWith("other:");
+              const isOther = stage.type.startsWith("other:");
 
               return (
                 <div key={actualIndex}>
@@ -408,19 +453,15 @@ export default function SubmitPage() {
                   <div className="flex justify-center mb-1">
                     <span className="text-gray-400 text-sm">↓</span>
                   </div>
-                  
+
                   {/* Stage input */}
                   <div className="flex items-center gap-2 mb-2">
                     {!isOther ? (
                       <select
-                        value={stage}
+                        value={stage.type}
                         onChange={(e) => {
                           const value = e.target.value;
-                          if (value === "Other") {
-                            handleStageChange("other:", actualIndex);
-                          } else {
-                            handleStageChange(value, actualIndex);
-                          }
+                          handleStageTypeChange(value === "Other" ? "other:" : value, actualIndex);
                         }}
                         className="flex-1 appearance-none border border-gray-300 dark:border-gray-600 rounded px-3 py-2 text-gray-800 bg-white dark:bg-gray-700"
                         required
@@ -439,10 +480,8 @@ export default function SubmitPage() {
                       <input
                         type="text"
                         placeholder="Enter custom stage"
-                        value={stage.replace("other:", "")}
-                        onChange={(e) =>
-                          handleStageChange(`other:${e.target.value}`, actualIndex)
-                        }
+                        value={stage.type.replace("other:", "")}
+                        onChange={(e) => updateStage(actualIndex, { type: `other:${e.target.value}` })}
                         className="flex-1 border border-gray-300 dark:border-gray-600 rounded px-3 py-2 text-gray-800"
                         required
                       />
@@ -456,6 +495,15 @@ export default function SubmitPage() {
                       ✕
                     </button>
                   </div>
+
+                  {/* Optional per-stage detail fields */}
+                  <StageDetails
+                    stage={stage}
+                    onUpdate={(patch) => updateStage(actualIndex, patch)}
+                    onAddSub={() => addSubInterview(actualIndex)}
+                    onRemoveSub={(j) => removeSubInterview(actualIndex, j)}
+                    onUpdateSub={(j, patch) => updateSubInterview(actualIndex, j, patch)}
+                  />
                 </div>
               );
             })}
@@ -492,4 +540,184 @@ export default function SubmitPage() {
       </div>
     </main>
   );
+}
+
+function StageDetails({
+  stage,
+  onUpdate,
+  onAddSub,
+  onRemoveSub,
+  onUpdateSub,
+}: {
+  stage: StageEntry;
+  onUpdate: (patch: Partial<StageEntry>) => void;
+  onAddSub: () => void;
+  onRemoveSub: (index: number) => void;
+  onUpdateSub: (index: number, patch: Partial<SubInterview>) => void;
+}) {
+  const fieldCls =
+    "border border-gray-300 dark:border-gray-600 rounded px-2 py-1 text-sm text-gray-800 bg-white dark:bg-gray-700 dark:text-gray-100";
+  const labelCls = "text-xs text-gray-600 dark:text-gray-400";
+  const wrapCls =
+    "mt-2 mb-3 ml-4 pl-3 border-l-2 border-gray-200 dark:border-gray-700 space-y-2";
+
+  if (stage.type === "Online Assessment") {
+    return (
+      <div className={wrapCls}>
+        <div className="flex flex-col gap-1">
+          <label className={labelCls}>Duration (optional)</label>
+          <input
+            type="text"
+            placeholder="Ex. 90 min"
+            value={stage.duration ?? ""}
+            onChange={(e) => onUpdate({ duration: e.target.value })}
+            className={fieldCls}
+          />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label className={labelCls}>Assessment provider (optional)</label>
+          <input
+            type="text"
+            placeholder="Ex. HackerRank"
+            value={stage.provider ?? ""}
+            onChange={(e) => onUpdate({ provider: e.target.value })}
+            className={fieldCls}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  if (stage.type === "Recruiter Screen" || stage.type === "Behavioral Interview") {
+    return (
+      <div className={wrapCls}>
+        <div className="flex flex-col gap-1">
+          <label className={labelCls}>Duration (optional)</label>
+          <input
+            type="text"
+            placeholder="Ex. 30 min"
+            value={stage.duration ?? ""}
+            onChange={(e) => onUpdate({ duration: e.target.value })}
+            className={fieldCls}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  if (stage.type === "Technical Interview: Single") {
+    return (
+      <div className={wrapCls}>
+        <div className="flex flex-col gap-1">
+          <label className={labelCls}>Duration (optional)</label>
+          <input
+            type="text"
+            placeholder="Ex. 45 min"
+            value={stage.duration ?? ""}
+            onChange={(e) => onUpdate({ duration: e.target.value })}
+            className={fieldCls}
+          />
+        </div>
+        <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+          <input
+            type="checkbox"
+            checked={stage.leetcodeStyle ?? false}
+            onChange={(e) => onUpdate({ leetcodeStyle: e.target.checked })}
+          />
+          LeetCode style?
+        </label>
+        {stage.leetcodeStyle && (
+          <div className="flex flex-col gap-1">
+            <label className={labelCls}>LeetCode difficulty</label>
+            <select
+              value={stage.leetcodeDifficulty ?? ""}
+              onChange={(e) =>
+                onUpdate({ leetcodeDifficulty: (e.target.value || undefined) as StageEntry["leetcodeDifficulty"] })
+              }
+              className={fieldCls}
+            >
+              <option value="">Select…</option>
+              <option>Easy</option>
+              <option>Medium</option>
+              <option>Hard</option>
+            </select>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  if (stage.type === "Technical Interviews: Back-to-back") {
+    const subs = stage.subInterviews ?? [];
+    return (
+      <div className={wrapCls}>
+        <div className="text-xs text-gray-600 dark:text-gray-400">
+          {subs.length} interview{subs.length === 1 ? "" : "s"}
+        </div>
+        {subs.map((sub, j) => (
+          <div
+            key={j}
+            className="border border-gray-200 dark:border-gray-700 rounded p-2 space-y-2"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-gray-700 dark:text-gray-300">Interview #{j + 1}</span>
+              {subs.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => onRemoveSub(j)}
+                  className="text-red-500 text-xs"
+                >
+                  Remove
+                </button>
+              )}
+            </div>
+            <div className="flex flex-col gap-1">
+              <label className={labelCls}>Duration (optional)</label>
+              <input
+                type="text"
+                placeholder="Ex. 45 min"
+                value={sub.duration ?? ""}
+                onChange={(e) => onUpdateSub(j, { duration: e.target.value })}
+                className={fieldCls}
+              />
+            </div>
+            <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+              <input
+                type="checkbox"
+                checked={sub.leetcodeStyle ?? false}
+                onChange={(e) => onUpdateSub(j, { leetcodeStyle: e.target.checked })}
+              />
+              LeetCode style?
+            </label>
+            {sub.leetcodeStyle && (
+              <div className="flex flex-col gap-1">
+                <label className={labelCls}>LeetCode difficulty</label>
+                <select
+                  value={sub.leetcodeDifficulty ?? ""}
+                  onChange={(e) =>
+                    onUpdateSub(j, { leetcodeDifficulty: (e.target.value || undefined) as SubInterview["leetcodeDifficulty"] })
+                  }
+                  className={fieldCls}
+                >
+                  <option value="">Select…</option>
+                  <option>Easy</option>
+                  <option>Medium</option>
+                  <option>Hard</option>
+                </select>
+              </div>
+            )}
+          </div>
+        ))}
+        <button
+          type="button"
+          onClick={onAddSub}
+          className="text-[#02A9F7] text-sm font-medium"
+        >
+          + Add interview
+        </button>
+      </div>
+    );
+  }
+
+  return null;
 }

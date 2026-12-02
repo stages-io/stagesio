@@ -3,7 +3,7 @@
 export interface ValidationResult {
   isValid: boolean;
   errors: string[];
-  sanitizedData?: string | string[];
+  sanitizedData?: string | string[] | unknown[];
 }
 
 // Sanitize string input
@@ -151,56 +151,106 @@ export function validateLevel(level: string): ValidationResult {
   };
 }
 
-// Validate stages array
+// Validate stages array — accepts either legacy strings or {type, ...metadata} objects.
+type SanitizedSub = {
+  duration?: string;
+  leetcodeStyle?: boolean;
+  leetcodeDifficulty?: string;
+};
+type SanitizedStage = {
+  type: string;
+  duration?: string;
+  provider?: string;
+  leetcodeStyle?: boolean;
+  leetcodeDifficulty?: string;
+  subInterviews?: SanitizedSub[];
+};
+
+function sanitizeShortField(v: unknown, maxLen = 100): string | undefined {
+  if (typeof v !== 'string') return undefined;
+  const s = sanitizeString(v);
+  if (!s) return undefined;
+  return s.slice(0, maxLen);
+}
+
 export function validateStages(stages: unknown): ValidationResult {
   const errors: string[] = [];
-  
+
   if (!Array.isArray(stages)) {
     errors.push('Stages must be an array');
     return { isValid: false, errors };
   }
-  
+
   if (stages.length < 2) {
     errors.push('At least 2 stages are required (including "Applied")');
   }
-  
+
   if (stages.length > 20) {
     errors.push('Maximum 20 stages allowed');
   }
-  
-  const sanitizedStages: string[] = [];
-  
+
+  const sanitizedStages: SanitizedStage[] = [];
+
   for (let i = 0; i < stages.length; i++) {
-    const stage = stages[i];
-    
-    if (typeof stage !== 'string') {
-      errors.push(`Stage ${i + 1} must be a string`);
+    const raw = stages[i];
+
+    // Accept both legacy string and object shape.
+    const rawType = typeof raw === 'string' ? raw : (raw && typeof raw === 'object' ? (raw as { type?: unknown }).type : undefined);
+
+    if (typeof rawType !== 'string') {
+      errors.push(`Stage ${i + 1} must have a type`);
       continue;
     }
-    
-    const sanitized = sanitizeString(stage);
-    
-    if (sanitized.length < 1) {
+
+    const type = sanitizeString(rawType);
+
+    if (type.length < 1) {
       errors.push(`Stage ${i + 1} cannot be empty`);
+      continue;
     }
-    
-    if (sanitized.length > 100) {
+    if (type.length > 100) {
       errors.push(`Stage ${i + 1} must be less than 100 characters`);
     }
-    
-    // Check for suspicious patterns
-    if (/<script|javascript:|data:/i.test(sanitized)) {
+    if (/<script|javascript:|data:/i.test(type)) {
       errors.push(`Stage ${i + 1} contains invalid characters`);
     }
-    
-    sanitizedStages.push(sanitized);
+
+    const out: SanitizedStage = { type };
+
+    if (raw && typeof raw === 'object') {
+      const r = raw as Record<string, unknown>;
+      const duration = sanitizeShortField(r.duration, 50);
+      if (duration) out.duration = duration;
+      const provider = sanitizeShortField(r.provider, 50);
+      if (provider) out.provider = provider;
+      if (typeof r.leetcodeStyle === 'boolean') out.leetcodeStyle = r.leetcodeStyle;
+      const diff = sanitizeShortField(r.leetcodeDifficulty, 20);
+      if (diff && ['Easy', 'Medium', 'Hard'].includes(diff)) out.leetcodeDifficulty = diff;
+
+      if (Array.isArray(r.subInterviews)) {
+        const subs: SanitizedSub[] = [];
+        for (const subRaw of r.subInterviews.slice(0, 20)) {
+          if (!subRaw || typeof subRaw !== 'object') continue;
+          const sr = subRaw as Record<string, unknown>;
+          const sub: SanitizedSub = {};
+          const subDur = sanitizeShortField(sr.duration, 50);
+          if (subDur) sub.duration = subDur;
+          if (typeof sr.leetcodeStyle === 'boolean') sub.leetcodeStyle = sr.leetcodeStyle;
+          const subDiff = sanitizeShortField(sr.leetcodeDifficulty, 20);
+          if (subDiff && ['Easy', 'Medium', 'Hard'].includes(subDiff)) sub.leetcodeDifficulty = subDiff;
+          subs.push(sub);
+        }
+        if (subs.length > 0) out.subInterviews = subs;
+      }
+    }
+
+    sanitizedStages.push(out);
   }
-  
-  // Check if first stage is "Applied"
-  if (sanitizedStages.length > 0 && sanitizedStages[0].toLowerCase() !== 'applied') {
+
+  if (sanitizedStages.length > 0 && sanitizedStages[0].type.toLowerCase() !== 'applied') {
     errors.push('First stage must be "Applied"');
   }
-  
+
   return {
     isValid: errors.length === 0,
     errors,
