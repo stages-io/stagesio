@@ -164,6 +164,7 @@ type SanitizedStage = {
   leetcodeStyle?: boolean;
   leetcodeDifficulty?: string;
   subInterviews?: SanitizedSub[];
+  referral?: boolean;
 };
 
 function sanitizeShortField(v: unknown, maxLen = 100): string | undefined {
@@ -226,6 +227,7 @@ export function validateStages(stages: unknown): ValidationResult {
       if (typeof r.leetcodeStyle === 'boolean') out.leetcodeStyle = r.leetcodeStyle;
       const diff = sanitizeShortField(r.leetcodeDifficulty, 20);
       if (diff && ['Easy', 'Medium', 'Hard'].includes(diff)) out.leetcodeDifficulty = diff;
+      if (typeof r.referral === 'boolean') out.referral = r.referral;
 
       if (Array.isArray(r.subInterviews)) {
         const subs: SanitizedSub[] = [];

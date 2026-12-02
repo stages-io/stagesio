@@ -18,6 +18,7 @@ type StageEntry = {
   leetcodeStyle?: boolean;
   leetcodeDifficulty?: "Easy" | "Medium" | "Hard";
   subInterviews?: SubInterview[];
+  referral?: boolean;
 };
 
 export default function SubmitPage() {
@@ -27,6 +28,7 @@ export default function SubmitPage() {
   const [year, setYear] = useState("");
   const [level, setLevel] = useState("");
   const [stages, setStages] = useState<StageEntry[]>([{ type: "Applied" }]);
+  const [totalWeeks, setTotalWeeks] = useState("");
   const [suggestions, setSuggestions] = useState<{name: string}[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [selectedSuggestionIndex, setSelectedSuggestionIndex] = useState(-1);
@@ -255,7 +257,7 @@ export default function SubmitPage() {
       const res = await fetch("/api/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ company, role, year, level, stages }),
+        body: JSON.stringify({ company, role, year, level, stages, totalWeeks }),
       });
 
       if (!res.ok) {
@@ -441,6 +443,16 @@ export default function SubmitPage() {
                 className="flex-1 bg-gray-100 text-gray-800 border border-gray-300 dark:border-gray-600 rounded px-3 py-2 cursor-not-allowed"
               />
             </div>
+            <div className="mt-2 mb-3 ml-4 pl-3 border-l-2 border-gray-200 dark:border-gray-700">
+              <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+                <input
+                  type="checkbox"
+                  checked={stages[0].referral ?? false}
+                  onChange={(e) => updateStage(0, { referral: e.target.checked })}
+                />
+                Referral?
+              </label>
+            </div>
 
             {/* Dynamic Stages with Arrows */}
             {stages.slice(1).map((stage, index) => {
@@ -515,6 +527,18 @@ export default function SubmitPage() {
             >
               + Add Stage
             </button>
+          </div>
+
+          {/* Total weeks */}
+          <div>
+            <label className="block text-gray-800 dark:text-gray-200 mb-2 font-medium">Total weeks</label>
+            <input
+              type="text"
+              placeholder="Ex. 6"
+              value={totalWeeks}
+              onChange={(e) => setTotalWeeks(e.target.value)}
+              className="w-full border border-gray-300 dark:border-gray-600 rounded px-3 py-2 text-gray-800 bg-white dark:bg-gray-700 dark:text-gray-100"
+            />
           </div>
 
           {/* Submit */}

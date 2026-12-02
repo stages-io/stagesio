@@ -32,7 +32,7 @@ export const POST = async (req: NextRequest) => {
     }
 
     const body = await req.json();
-    const { company, role, year, level, stages } = body || {};
+    const { company, role, year, level, stages, totalWeeks } = body || {};
     console.log("🔵 Incoming submit body:", body);
 
     // Validate all inputs
@@ -90,6 +90,13 @@ export const POST = async (req: NextRequest) => {
       logoUrl = "/logos/default-briefcase.svg";
     }
 
+    // totalWeeks is optional free text, cap length and store only if present
+    let normalizedTotalWeeks: string | undefined;
+    if (typeof totalWeeks === "string") {
+      const trimmed = totalWeeks.trim().slice(0, 20);
+      if (trimmed) normalizedTotalWeeks = trimmed;
+    }
+
     await measurePerformance(
       'save-submission',
       () => adminDb.collection("submissions").add({
@@ -98,6 +105,7 @@ export const POST = async (req: NextRequest) => {
         year: yearValidation.sanitizedData,
         level: levelValidation.sanitizedData,
         stages: stagesValidation.sanitizedData,
+        ...(normalizedTotalWeeks ? { totalWeeks: normalizedTotalWeeks } : {}),
         logoUrl,
         createdAt: new Date(),
       })
