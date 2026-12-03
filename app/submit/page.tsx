@@ -28,7 +28,8 @@ export default function SubmitPage() {
   const [year, setYear] = useState("");
   const [level, setLevel] = useState("");
   const [stages, setStages] = useState<StageEntry[]>([{ type: "Applied" }]);
-  const [totalWeeks, setTotalWeeks] = useState("");
+  const [totalDuration, setTotalDuration] = useState("");
+  const [aiAllowed, setAiAllowed] = useState<"yes" | "no" | "">("");
   const [suggestions, setSuggestions] = useState<{name: string}[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [selectedSuggestionIndex, setSelectedSuggestionIndex] = useState(-1);
@@ -257,7 +258,7 @@ export default function SubmitPage() {
       const res = await fetch("/api/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ company, role, year, level, stages, totalWeeks }),
+        body: JSON.stringify({ company, role, year, level, stages, totalDuration, aiAllowed }),
       });
 
       if (!res.ok) {
@@ -529,16 +530,43 @@ export default function SubmitPage() {
             </button>
           </div>
 
-          {/* Total weeks */}
+          {/* Total duration */}
           <div>
-            <label className="block text-gray-800 dark:text-gray-200 mb-2 font-medium">Total weeks</label>
+            <label className="block text-gray-800 dark:text-gray-200 mb-2 font-medium">Total duration</label>
             <input
               type="text"
-              placeholder="Ex. 6"
-              value={totalWeeks}
-              onChange={(e) => setTotalWeeks(e.target.value)}
+              placeholder="Ex. 6 weeks, 2 months"
+              value={totalDuration}
+              onChange={(e) => setTotalDuration(e.target.value)}
               className="w-full border border-gray-300 dark:border-gray-600 rounded px-3 py-2 text-gray-800 bg-white dark:bg-gray-700 dark:text-gray-100"
             />
+          </div>
+
+          {/* AI usage allowed */}
+          <div>
+            <label className="block text-gray-800 dark:text-gray-200 mb-2 font-medium">AI usage allowed?</label>
+            <div className="flex gap-4">
+              <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+                <input
+                  type="radio"
+                  name="aiAllowed"
+                  value="yes"
+                  checked={aiAllowed === "yes"}
+                  onChange={() => setAiAllowed("yes")}
+                />
+                Yes
+              </label>
+              <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+                <input
+                  type="radio"
+                  name="aiAllowed"
+                  value="no"
+                  checked={aiAllowed === "no"}
+                  onChange={() => setAiAllowed("no")}
+                />
+                No
+              </label>
+            </div>
           </div>
 
           {/* Submit */}

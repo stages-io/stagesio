@@ -32,7 +32,7 @@ export const POST = async (req: NextRequest) => {
     }
 
     const body = await req.json();
-    const { company, role, year, level, stages, totalWeeks } = body || {};
+    const { company, role, year, level, stages, totalDuration, aiAllowed } = body || {};
     console.log("🔵 Incoming submit body:", body);
 
     // Validate all inputs
@@ -90,12 +90,13 @@ export const POST = async (req: NextRequest) => {
       logoUrl = "/logos/default-briefcase.svg";
     }
 
-    // totalWeeks is optional free text, cap length and store only if present
-    let normalizedTotalWeeks: string | undefined;
-    if (typeof totalWeeks === "string") {
-      const trimmed = totalWeeks.trim().slice(0, 20);
-      if (trimmed) normalizedTotalWeeks = trimmed;
+    // Optional top-level extras
+    let normalizedTotalDuration: string | undefined;
+    if (typeof totalDuration === "string") {
+      const trimmed = totalDuration.trim().slice(0, 50);
+      if (trimmed) normalizedTotalDuration = trimmed;
     }
+    const normalizedAiAllowed = aiAllowed === "yes" || aiAllowed === "no" ? aiAllowed : undefined;
 
     await measurePerformance(
       'save-submission',
@@ -105,7 +106,8 @@ export const POST = async (req: NextRequest) => {
         year: yearValidation.sanitizedData,
         level: levelValidation.sanitizedData,
         stages: stagesValidation.sanitizedData,
-        ...(normalizedTotalWeeks ? { totalWeeks: normalizedTotalWeeks } : {}),
+        ...(normalizedTotalDuration ? { totalDuration: normalizedTotalDuration } : {}),
+        ...(normalizedAiAllowed ? { aiAllowed: normalizedAiAllowed } : {}),
         logoUrl,
         createdAt: new Date(),
       })
